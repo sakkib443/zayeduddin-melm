@@ -10,7 +10,7 @@ import Link from 'next/link';
 import {
     LuShieldCheck, LuPackage, LuCreditCard, LuChevronLeft,
     LuBadgeCheck, LuSmartphone, LuLoader, LuArrowRight,
-    LuTag, LuCheck, LuX, LuUser, LuMail, LuPhone,
+    LuTag, LuCheck, LuX, LuUser, LuMail, LuPhone, LuCopy,
     LuMapPin, LuShoppingBag
 } from 'react-icons/lu';
 import { useLanguage } from '@/context/LanguageContext';
@@ -18,6 +18,8 @@ import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
 
 
+
+const BKASH_NUMBER = '01714117701';
 
 const CheckoutContent = () => {
     const { items: cartItems, totalAmount: cartTotal } = useSelector((state) => state.cart || { items: [], totalAmount: 0 });
@@ -33,8 +35,8 @@ const CheckoutContent = () => {
     const [pageLoading, setPageLoading] = useState(!!courseId);
 
     // Payment States
-    const [paymentMethod, setPaymentMethod] = useState('manual');
-    const [manualMethod, setManualMethod] = useState('bkash');
+    const [paymentMethod] = useState('manual');
+    const [manualMethod] = useState('bkash');
     const [paymentDetails, setPaymentDetails] = useState({
         senderNumber: '',
         transactionId: '',
@@ -309,213 +311,131 @@ const CheckoutContent = () => {
         );
     }
 
-    return (
-        <div className="min-h-screen bg-slate-50 dark:bg-[#0a0a0a] py-12 lg:py-20">
-            <div className="container mx-auto px-4 lg:px-16">
+    const inputClass = "w-full px-3 py-2.5 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md focus:border-[#021E14] focus:bg-white dark:focus:bg-white/10 outline-none transition-all text-sm text-slate-700 dark:text-white";
+    const labelClass = `text-[10px] font-bold text-slate-400 mb-1 block uppercase tracking-widest ${bengaliClass}`;
 
-                {/* Simplified Header Like Contact Page Info Title */}
-                <div className="flex items-center gap-4 mb-10">
-                    <button onClick={() => router.back()} className="w-10 h-10 flex items-center justify-center bg-white dark:bg-white/5 rounded-md border border-slate-200 dark:border-white/10 text-slate-400 hover:text-[#021E14] transition-all">
-                        <LuChevronLeft size={20} />
+    const copyBkashNumber = () => {
+        navigator.clipboard?.writeText(BKASH_NUMBER);
+        toast.success(language === 'bn' ? 'নম্বর কপি হয়েছে' : 'Number copied');
+    };
+
+    return (
+        <div className="min-h-screen bg-slate-50 dark:bg-[#0a0a0a] py-6 lg:py-10">
+            <div className="container mx-auto px-4 lg:px-16 max-w-6xl">
+
+                {/* Header */}
+                <div className="flex items-center gap-3 mb-5">
+                    <button onClick={() => router.back()} className="w-9 h-9 flex items-center justify-center bg-white dark:bg-white/5 rounded-md border border-slate-200 dark:border-white/10 text-slate-400 hover:text-[#021E14] transition-all">
+                        <LuChevronLeft size={18} />
                     </button>
                     <div>
-                        <h1 className={`text-2xl font-bold text-slate-800 dark:text-white outfit ${bengaliClass}`}>
+                        <h1 className={`text-xl font-bold text-slate-800 dark:text-white outfit leading-tight ${bengaliClass}`}>
                             {language === 'bn' ? 'চেকআউট' : 'Secure Checkout'}
                         </h1>
                         <p className={`text-[10px] text-slate-500 uppercase tracking-[0.2em] ${bengaliClass}`}>
-                            {language === 'bn' ? 'ভর্তি প্রক্রিয়া সম্পন্ন করুন' : 'Complete your enrollment'}
+                            {language === 'bn' ? 'ভর্তি প্রক্রিয়া সম্পন্ন করুন' : 'Complete your enrollment'}
                         </p>
                     </div>
                 </div>
 
-                <div className="flex flex-col lg:flex-row gap-8 items-start">
+                <div className="flex flex-col lg:flex-row gap-5 items-start">
                     {/* Left: Form */}
-                    <div className="flex-1 w-full space-y-6">
-                        <div className="bg-white dark:bg-white/5 p-6 lg:p-8 rounded-md border border-slate-200 dark:border-white/10 shadow-sm">
-                            <div className="flex items-center gap-3 mb-8">
-                                <div className="w-10 h-10 bg-slate-50 dark:bg-white/10 rounded-md flex items-center justify-center text-[#021E14] border border-slate-100 dark:border-white/10">
-                                    <LuUser size={20} />
+                    <form onSubmit={handlePlaceOrder} className="flex-1 w-full bg-white dark:bg-white/5 p-5 rounded-md border border-slate-200 dark:border-white/10 shadow-sm space-y-5">
+
+                        {/* Personal Details */}
+                        <div>
+                            <h2 className={`flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-white mb-3 ${bengaliClass}`}>
+                                <LuUser size={16} className="text-[#021E14] dark:text-emerald-400" />
+                                {language === 'bn' ? 'ব্যক্তিগত তথ্য' : 'Personal Details'}
+                            </h2>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label className={labelClass}>{language === 'bn' ? 'পুরো নাম' : 'Full Name'}</label>
+                                    <input type="text" required name="fullName" value={formData.fullName} onChange={handleInputChange} className={inputClass} />
                                 </div>
-                                <h2 className={`text-lg font-bold text-slate-800 dark:text-white ${bengaliClass}`}>
-                                    {language === 'bn' ? 'ব্যক্তিগত তথ্য' : 'Personal Details'}
-                                </h2>
+                                <div>
+                                    <label className={labelClass}>{language === 'bn' ? 'ইমেইল' : 'Email'}</label>
+                                    <input type="email" required name="email" value={formData.email} onChange={handleInputChange} className={inputClass} />
+                                </div>
+                                <div>
+                                    <label className={labelClass}>{language === 'bn' ? 'ফোন নম্বর' : 'Phone Number'}</label>
+                                    <input type="text" required name="phone" value={formData.phone} onChange={handleInputChange} className={inputClass} />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Payment */}
+                        <div className="pt-4 border-t border-slate-100 dark:border-white/5">
+                            <h2 className={`flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-white mb-3 ${bengaliClass}`}>
+                                <LuSmartphone size={16} className="text-[#d12053]" />
+                                {language === 'bn' ? 'পেমেন্ট (bKash)' : 'Payment (bKash)'}
+                            </h2>
+
+                            {/* bKash number */}
+                            <div className="flex items-center gap-3 p-3 rounded-md border border-[#d12053]/20 bg-[#d12053]/5 mb-3">
+                                <div className="w-10 h-10 rounded-md flex items-center justify-center bg-[#d12053] text-white font-bold text-xs shrink-0">
+                                    bKash
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-lg font-bold text-slate-800 dark:text-white tracking-tight leading-tight">{BKASH_NUMBER}</p>
+                                    <p className={`text-[11px] text-slate-500 dark:text-slate-400 ${bengaliClass}`}>
+                                        {language === 'bn'
+                                            ? 'পেমেন্ট — এই নম্বরে টাকা পাঠিয়ে নিচের তথ্য দিন'
+                                            : 'Payment — pay to this number, then fill in the details below'}
+                                    </p>
+                                </div>
+                                <button
+                                    type="button" onClick={copyBkashNumber}
+                                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:border-[#d12053] hover:text-[#d12053] transition-all shrink-0"
+                                >
+                                    <LuCopy size={12} /> {language === 'bn' ? 'কপি' : 'Copy'}
+                                </button>
                             </div>
 
-                            <form onSubmit={handlePlaceOrder} className="space-y-6">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="md:col-span-2">
-                                        <label className={`text-[10px] font-bold text-slate-400 mb-2 block uppercase tracking-widest ${bengaliClass}`}>
-                                            {language === 'bn' ? 'পুরো নাম' : 'Full Name'}
-                                        </label>
-                                        <div className="relative group">
-                                            <LuUser className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                                            <input
-                                                type="text" required name="fullName" value={formData.fullName} onChange={handleInputChange}
-                                                className="w-full pl-12 pr-6 py-4 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md focus:border-[#021E14] focus:bg-white dark:focus:bg-white/10 outline-none transition-all font-normal text-slate-700 dark:text-white"
-                                            />
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label className={`text-[10px] font-bold text-slate-400 mb-2 block uppercase tracking-widest ${bengaliClass}`}>
-                                            {language === 'bn' ? 'ইমেইল এড্রেস' : 'Email Address'}
-                                        </label>
-                                        <div className="relative group">
-                                            <LuMail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                                            <input
-                                                type="email" required name="email" value={formData.email} onChange={handleInputChange}
-                                                className="w-full pl-12 pr-6 py-4 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md focus:border-[#021E14] focus:bg-white dark:focus:bg-white/10 outline-none transition-all font-normal text-slate-700 dark:text-white"
-                                            />
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label className={`text-[10px] font-bold text-slate-400 mb-2 block uppercase tracking-widest ${bengaliClass}`}>
-                                            {language === 'bn' ? 'ফোন নম্বর' : 'Phone Number'}
-                                        </label>
-                                        <div className="relative group">
-                                            <LuPhone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                                            <input
-                                                type="text" required name="phone" value={formData.phone} onChange={handleInputChange}
-                                                className="w-full pl-12 pr-6 py-4 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md focus:border-[#021E14] focus:bg-white dark:focus:bg-white/10 outline-none transition-all font-normal text-slate-700 dark:text-white"
-                                            />
-                                        </div>
-                                    </div>
+                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                                <div>
+                                    <label className={labelClass}>{language === 'bn' ? 'সেন্ডার নম্বর' : 'Sender Number'}</label>
+                                    <input type="text" required name="senderNumber" value={paymentDetails.senderNumber} onChange={handlePaymentDetailChange} className={inputClass} />
                                 </div>
-
-                                <div className="pt-4 space-y-6">
-                                    <h3 className={`text-sm font-bold text-slate-800 dark:text-white uppercase tracking-widest ${bengaliClass}`}>
-                                        {language === 'bn' ? 'পেমেন্ট মেথড' : 'Payment Method'}
-                                    </h3>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        <button
-                                            type="button"
-                                            onClick={() => setPaymentMethod('manual')}
-                                            className={`p-5 rounded-md border-2 flex items-center gap-4 transition-all ${paymentMethod === 'manual'
-                                                ? 'border-[#021E14] bg-[#021E14]/5'
-                                                : 'border-slate-100 dark:border-white/10 bg-white dark:bg-white/5 hover:border-slate-200'
-                                                }`}
-                                        >
-                                            <div className="w-10 h-10 bg-[#021E14] rounded-md flex items-center justify-center text-white">
-                                                <LuSmartphone size={20} />
-                                            </div>
-                                            <div className="text-left">
-                                                <p className={`font-bold text-slate-800 dark:text-white uppercase tracking-tight text-xs ${bengaliClass}`}>
-                                                    {language === 'bn' ? 'ম্যানুয়াল' : 'Manual'}
-                                                </p>
-                                                <p className="text-[9px] font-normal text-slate-400 uppercase tracking-widest">bKash</p>
-                                            </div>
-                                        </button>
-                                    </div>
-
-                                    {paymentMethod === 'manual' && (
-                                        <div className="mt-6 p-6 lg:p-8 border-2 border-dashed border-slate-200 dark:border-white/10 rounded-md bg-slate-50 dark:bg-white/[0.02] space-y-8">
-                                            <div>
-                                                <h4 className={`text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-4 ${bengaliClass}`}>
-                                                    {language === 'bn' ? 'পেমেন্ট গেটওয়ে' : 'Choose Gateway'}
-                                                </h4>
-                                                <div className="flex flex-wrap gap-2">
-                                                    {[
-                                                        { id: 'bkash', label: 'bKash', color: 'bg-[#d12053]' }
-                                                    ].map((method) => (
-                                                        <button
-                                                            key={method.id}
-                                                            type="button"
-                                                            onClick={() => setManualMethod(method.id)}
-                                                            className={`px-4 py-2 rounded-md font-bold text-[10px] transition-all flex items-center gap-2 ${manualMethod === method.id
-                                                                ? `${method.color} text-white`
-                                                                : 'bg-white dark:bg-white/5 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/10'
-                                                                }`}
-                                                        >
-                                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z" /></svg>
-                                                            {method.label}
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            </div>
-
-                                            <div className="p-5 bg-white dark:bg-white/5 rounded-md border border-slate-100 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                                <div className="flex items-center gap-4">
-                                                    <div className={`w-12 h-12 rounded-md flex items-center justify-center text-white text-xl font-bold bg-[#d12053]`}>
-                                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z" /></svg>
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-xl font-bold text-slate-800 dark:text-white tracking-tight">01714117701</p>
-                                                        <p className={`text-[10px] font-normal text-slate-400 uppercase tracking-widest ${bengaliClass}`}>
-                                                            {language === 'bn' ? 'পেমেন্ট' : 'Payment'}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                                <div>
-                                                    <label className={`text-[10px] font-bold text-slate-400 mb-2 block uppercase tracking-widest ${bengaliClass}`}>
-                                                        {language === 'bn' ? 'সেন্ডার নম্বর' : 'Sender Number'}
-                                                    </label>
-                                                    <input
-                                                        type="text" required name="senderNumber" value={paymentDetails.senderNumber} onChange={handlePaymentDetailChange}
-                                                        className="w-full px-5 py-3 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md focus:border-[#021E14] outline-none transition-all font-normal text-slate-700 dark:text-white text-sm"
-                                                    />
-                                                </div>
-                                                <div>
-                                                    <label className={`text-[10px] font-bold text-slate-400 mb-2 block uppercase tracking-widest ${bengaliClass}`}>
-                                                        {language === 'bn' ? 'ট্রানজেকশন আইডি' : 'Transaction ID'}
-                                                    </label>
-                                                    <input
-                                                        type="text" required name="transactionId" value={paymentDetails.transactionId} onChange={handlePaymentDetailChange}
-                                                        className="w-full px-5 py-3 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md focus:border-[#021E14] outline-none transition-all font-normal text-slate-700 dark:text-white text-sm"
-                                                    />
-                                                </div>
-                                                <div>
-                                                    <label className={`text-[10px] font-bold text-slate-400 mb-2 block uppercase tracking-widest ${bengaliClass}`}>
-                                                        {language === 'bn' ? 'পেমেন্ট সময়' : 'Time'}
-                                                    </label>
-                                                    <input
-                                                        type="time" required name="time" value={paymentDetails.time} onChange={handlePaymentDetailChange}
-                                                        className="w-full px-5 py-3 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md focus:border-[#021E14] outline-none transition-all font-normal text-slate-700 dark:text-white text-sm"
-                                                    />
-                                                </div>
-                                                <div>
-                                                    <label className={`text-[10px] font-bold text-slate-400 mb-2 block uppercase tracking-widest ${bengaliClass}`}>
-                                                        {language === 'bn' ? 'পেমেন্ট তারিখ' : 'Date'}
-                                                    </label>
-                                                    <input
-                                                        type="date" required name="date" value={paymentDetails.date} onChange={handlePaymentDetailChange}
-                                                        className="w-full px-5 py-3 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md focus:border-[#021E14] outline-none transition-all font-normal text-slate-700 dark:text-white text-sm"
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
+                                <div>
+                                    <label className={labelClass}>{language === 'bn' ? 'ট্রানজেকশন আইডি' : 'Transaction ID'}</label>
+                                    <input type="text" required name="transactionId" value={paymentDetails.transactionId} onChange={handlePaymentDetailChange} className={inputClass} />
                                 </div>
-
-                                <div className="pt-6">
-                                    <button
-                                        type="submit" disabled={loading}
-                                        className={`w-full py-4 bg-[#021E14] text-white rounded-md font-normal text-sm uppercase tracking-widest hover:bg-[#021E14] transition-all flex items-center justify-center gap-3 ${bengaliClass}`}
-                                    >
-                                        {loading ? <LuLoader className="animate-spin" size={18} /> : (language === 'bn' ? 'ভর্তি নিশ্চিত করুন' : 'Confirm Enrollment')}
-                                        {!loading && <LuArrowRight size={18} />}
-                                    </button>
+                                <div>
+                                    <label className={labelClass}>{language === 'bn' ? 'পেমেন্ট সময়' : 'Time'}</label>
+                                    <input type="time" required name="time" value={paymentDetails.time} onChange={handlePaymentDetailChange} className={inputClass} />
                                 </div>
-                            </form>
+                                <div>
+                                    <label className={labelClass}>{language === 'bn' ? 'পেমেন্ট তারিখ' : 'Date'}</label>
+                                    <input type="date" required name="date" value={paymentDetails.date} onChange={handlePaymentDetailChange} className={inputClass} />
+                                </div>
+                            </div>
                         </div>
-                    </div>
+
+                        <button
+                            type="submit" disabled={loading}
+                            className={`w-full py-3 bg-[#021E14] text-white rounded-md text-sm uppercase tracking-widest hover:opacity-90 transition-all flex items-center justify-center gap-2 disabled:opacity-60 ${bengaliClass}`}
+                        >
+                            {loading ? <LuLoader className="animate-spin" size={18} /> : (language === 'bn' ? 'ভর্তি নিশ্চিত করুন' : 'Confirm Enrollment')}
+                            {!loading && <LuArrowRight size={18} />}
+                        </button>
+                    </form>
 
                     {/* Right: Summary */}
-                    <div className="w-full lg:w-[400px]">
-                        <div className="bg-white dark:bg-white/5 p-6 lg:p-8 rounded-md border border-slate-200 dark:border-white/10 shadow-sm space-y-8 lg:sticky lg:top-8">
-                            <h3 className={`text-lg font-bold text-slate-800 dark:text-white border-b border-slate-50 dark:border-white/5 pb-6 outfit ${bengaliClass}`}>
+                    <div className="w-full lg:w-[340px] lg:sticky lg:top-6 order-first lg:order-last">
+                        <div className="bg-white dark:bg-white/5 p-5 rounded-md border border-slate-200 dark:border-white/10 shadow-sm space-y-4">
+                            <h3 className={`text-sm font-bold text-slate-800 dark:text-white outfit ${bengaliClass}`}>
                                 {language === 'bn' ? 'অর্ডার রিভিউ' : 'Order Summary'}
                             </h3>
 
-                            <div className="space-y-6 max-h-[350px] overflow-y-auto pr-2 custom-scrollbar">
+                            <div className="space-y-3 max-h-[220px] overflow-y-auto pr-1 custom-scrollbar">
                                 {checkoutItems.map((item) => (
-                                    <div key={item.id} className="flex gap-4 items-center">
-                                        <div className="w-14 h-14 rounded-md overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-100 dark:border-white/5 shrink-0">
+                                    <div key={item.id} className="flex gap-3 items-center">
+                                        <div className="w-12 h-12 rounded-md overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-100 dark:border-white/5 shrink-0">
                                             <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <h4 className={`text-xs font-normal text-slate-800 dark:text-white leading-tight mb-1 line-clamp-2 ${bengaliClass}`}>{item.title}</h4>
+                                            <h4 className={`text-xs text-slate-800 dark:text-white leading-tight mb-1 line-clamp-2 ${bengaliClass}`}>{item.title}</h4>
                                             <span className="text-[8px] font-bold text-[#021E14] bg-[#021E14]/5 px-1.5 py-0.5 rounded-md uppercase tracking-widest">{item.type}</span>
                                         </div>
                                         <div className="text-slate-800 dark:text-white font-bold text-sm">৳{item.price?.toLocaleString()}</div>
@@ -523,51 +443,54 @@ const CheckoutContent = () => {
                                 ))}
                             </div>
 
-                            <div className="pt-6 space-y-4 border-t border-slate-100 dark:border-white/5">
-                                <div className="flex gap-2">
-                                    <input
-                                        type="text" placeholder="Coupon Code" value={couponCode}
-                                        onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                                        className="flex-1 px-4 py-3 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md text-[10px] font-bold uppercase focus:border-[#021E14] outline-none"
-                                    />
+                            <div className="flex gap-2 pt-3 border-t border-slate-100 dark:border-white/5">
+                                <input
+                                    type="text" placeholder="Coupon Code" value={couponCode}
+                                    onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                                    className="flex-1 min-w-0 px-3 py-2 bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-md text-[11px] font-bold uppercase focus:border-[#021E14] outline-none"
+                                />
+                                {appliedCoupon ? (
                                     <button
-                                        onClick={handleApplyCoupon} disabled={couponApplying}
-                                        className="px-4 py-3 bg-slate-900 dark:bg-white dark:text-slate-900 text-white font-bold text-[10px] rounded-md hover:bg-[#021E14] dark:hover:bg-[#021E14] dark:hover:text-white transition-all disabled:opacity-50"
+                                        type="button" onClick={removeCoupon}
+                                        className="px-3 py-2 bg-red-50 text-red-600 border border-red-100 font-bold text-[10px] rounded-md flex items-center gap-1"
                                     >
-                                        Apply
+                                        <LuX size={12} /> Remove
                                     </button>
-                                </div>
+                                ) : (
+                                    <button
+                                        type="button" onClick={handleApplyCoupon} disabled={couponApplying}
+                                        className="px-3 py-2 bg-slate-900 dark:bg-white dark:text-slate-900 text-white font-bold text-[10px] rounded-md hover:bg-[#021E14] dark:hover:bg-[#021E14] dark:hover:text-white transition-all disabled:opacity-50"
+                                    >
+                                        {couponApplying ? <LuLoader className="animate-spin" size={12} /> : 'Apply'}
+                                    </button>
+                                )}
+                            </div>
 
-                                <div className="flex justify-between items-center text-slate-400 text-[10px] font-bold uppercase tracking-widest">
+                            <div className="space-y-2 text-[11px] font-bold uppercase tracking-widest">
+                                <div className="flex justify-between text-slate-400">
                                     <span>Subtotal</span>
                                     <span className="text-slate-900 dark:text-white">৳{totalValue.toLocaleString()}</span>
                                 </div>
-
                                 {discountAmount > 0 && (
-                                    <div className="flex justify-between items-center text-[#021E14] dark:text-emerald-400 text-[10px] font-bold uppercase tracking-widest">
-                                        <span>Discount</span>
+                                    <div className="flex justify-between text-[#021E14] dark:text-emerald-400">
+                                        <span>Discount{appliedCoupon?.code ? ` (${appliedCoupon.code})` : ''}</span>
                                         <span>-৳{discountAmount.toLocaleString()}</span>
                                     </div>
                                 )}
-
-                                <div className="pt-6 border-t border-slate-100 dark:border-white/5">
-                                    <div className="flex justify-between items-center">
-                                        <span className={`text-slate-800 dark:text-white font-bold uppercase text-xs ${bengaliClass}`}>
-                                            {language === 'bn' ? 'মোট পেমেন্ট' : 'Total Amount'}
-                                        </span>
-                                        <span className="text-2xl font-black text-[#021E14] outfit">৳{finalAmount.toLocaleString()}</span>
-                                    </div>
-                                </div>
                             </div>
 
-                            <div className="flex items-start gap-3 p-4 bg-slate-50 dark:bg-white/5 rounded-md border border-slate-100 dark:border-white/10">
-                                <LuShieldCheck className="text-[#10B981] text-2xl shrink-0" />
-                                <p className={`text-[9px] font-normal text-slate-500 dark:text-slate-400 leading-relaxed uppercase tracking-wider ${bengaliClass}`}>
-                                    {language === 'bn'
-                                        ? '১০০% নিরাপদ পেমেন্ট সলিউশন।'
-                                        : 'Secure payment solution. Your data is protected.'
-                                    }
-                                </p>
+                            <div className="flex justify-between items-center pt-3 border-t border-slate-100 dark:border-white/5">
+                                <span className={`text-slate-800 dark:text-white font-bold uppercase text-xs ${bengaliClass}`}>
+                                    {language === 'bn' ? 'মোট পেমেন্ট' : 'Total Amount'}
+                                </span>
+                                <span className="text-xl font-black text-[#021E14] dark:text-emerald-400 outfit">৳{finalAmount.toLocaleString()}</span>
+                            </div>
+
+                            <div className="flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+                                <LuShieldCheck className="text-[#10B981] shrink-0" size={16} />
+                                <span className={bengaliClass}>
+                                    {language === 'bn' ? '১০০% নিরাপদ পেমেন্ট। ভেরিফিকেশনের পর কোর্স চালু হবে।' : 'Secure payment. Access is granted after verification.'}
+                                </span>
                             </div>
                         </div>
                     </div>
