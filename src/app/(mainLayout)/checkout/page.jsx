@@ -10,7 +10,7 @@ import Link from 'next/link';
 import {
     LuShieldCheck, LuPackage, LuCreditCard, LuChevronLeft,
     LuBadgeCheck, LuSmartphone, LuLoader, LuArrowRight,
-    LuTag, LuCheck, LuX, LuLock, LuUser, LuMail, LuPhone,
+    LuTag, LuCheck, LuX, LuUser, LuMail, LuPhone,
     LuMapPin, LuShoppingBag
 } from 'react-icons/lu';
 import { useLanguage } from '@/context/LanguageContext';
@@ -404,25 +404,6 @@ const CheckoutContent = () => {
                                                 <p className="text-[9px] font-normal text-slate-400 uppercase tracking-widest">bKash</p>
                                             </div>
                                         </button>
-
-                                        <button
-                                            type="button"
-                                            onClick={() => setPaymentMethod('direct')}
-                                            className={`p-5 rounded-md border-2 flex items-center gap-4 transition-all ${paymentMethod === 'direct'
-                                                ? 'border-slate-800 dark:border-white bg-slate-800 dark:bg-white/20'
-                                                : 'border-slate-100 dark:border-white/10 bg-white dark:bg-white/5 hover:border-slate-200'
-                                                }`}
-                                        >
-                                            <div className={`w-10 h-10 rounded-md flex items-center justify-center ${paymentMethod === 'direct' ? 'bg-white text-slate-800' : 'bg-slate-800 text-white dark:bg-white/10'}`}>
-                                                <LuLock size={20} />
-                                            </div>
-                                            <div className="text-left">
-                                                <p className={`font-bold uppercase tracking-tight text-xs ${paymentMethod === 'direct' ? 'text-white' : 'text-slate-800 dark:text-white'}`}>
-                                                    {language === 'bn' ? 'অনলাইন' : 'Online'}
-                                                </p>
-                                                <p className="text-[9px] font-normal text-slate-400 uppercase tracking-widest">Automatic</p>
-                                            </div>
-                                        </button>
                                     </div>
 
                                     {paymentMethod === 'manual' && (
@@ -457,9 +438,9 @@ const CheckoutContent = () => {
                                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z" /></svg>
                                                     </div>
                                                     <div>
-                                                        <p className="text-xl font-bold text-slate-800 dark:text-white tracking-tight">01734008621</p>
+                                                        <p className="text-xl font-bold text-slate-800 dark:text-white tracking-tight">01714117701</p>
                                                         <p className={`text-[10px] font-normal text-slate-400 uppercase tracking-widest ${bengaliClass}`}>
-                                                            {language === 'bn' ? 'পার্সোনাল নম্বর' : 'Personal Number'}
+                                                            {language === 'bn' ? 'পেমেন্ট' : 'Payment'}
                                                         </p>
                                                     </div>
                                                 </div>
